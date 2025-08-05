@@ -11,12 +11,17 @@ const ContextProvider = (props) => {
     const [loading, setLoading] = useState(false);
     const [resultData, setResultData] = useState("");
 
+    const deplayPara = (index,nextWord)=>{
+
+    }
+
     const onSent = async (prompt) => {
         setResultData("");
         setLoading(true);
         setShowResult(true);
         setRecentPrompt(input);
         const response = await runChat(input);
+        let responseArray = response.split("**");
         setResultData(response);
         setLoading(false);
         setInput("");
