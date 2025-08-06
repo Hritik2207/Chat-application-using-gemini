@@ -16,14 +16,22 @@ const ContextProvider = (props) => {
     };
 
     const onSent = async (prompt) => {
+        // Use prompt parameter if provided, otherwise use input state
+        const currentPrompt = prompt || input;
+
+        // Don't proceed if there's no prompt
+        if (!currentPrompt.trim()) {
+            return;
+        }
+
         setResultData("");
         setLoading(true);
         setShowResult(true);
-        setRecentPrompt(input);
-        setPrevPrompts(prev=>[...prev, prompt]);
+        setRecentPrompt(currentPrompt); // Use currentPrompt consistently
+        setPrevPrompts(prev => [...prev, currentPrompt]); // Use currentPrompt consistently
 
         try {
-            const response = await runChat(input);
+            const response = await runChat(currentPrompt); // Use currentPrompt for API call
             let formatted = response;
 
             // Bold formatting: **text**
@@ -51,7 +59,7 @@ const ContextProvider = (props) => {
             setResultData("An error occurred while fetching the response.");
         } finally {
             setLoading(false);
-            setInput("");
+            setInput(""); // Clear input after sending
         }
     };
 
