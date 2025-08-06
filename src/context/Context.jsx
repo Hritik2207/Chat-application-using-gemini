@@ -1,4 +1,4 @@
-import { createContext,useState } from "react";
+import { createContext, useState } from "react";
 import runChat from "../config/gemini.js";
 
 export const Context = createContext();
@@ -11,20 +11,48 @@ const ContextProvider = (props) => {
     const [loading, setLoading] = useState(false);
     const [resultData, setResultData] = useState("");
 
-    const deplayPara = (index,nextWord)=>{
-
-    }
+    const delayPara = (index, nextWord) => {
+        // Optional: for animation
+    };
 
     const onSent = async (prompt) => {
         setResultData("");
         setLoading(true);
         setShowResult(true);
         setRecentPrompt(input);
-        const response = await runChat(input);
-        let responseArray = response.split("**");
-        setResultData(response);
-        setLoading(false);
-        setInput("");
+        setPrevPrompts(prev=>[...prev, prompt]);
+
+        try {
+            const response = await runChat(input);
+            let formatted = response;
+
+            // Bold formatting: **text**
+            formatted = formatted.replace(/\*\*(.*?)\*\*/g, "<b>$1</b>");
+
+            // Headers: ###, ##, #
+            formatted = formatted.replace(/^### (.*$)/gim, "<h3>$1</h3>");
+            formatted = formatted.replace(/^## (.*$)/gim, "<h2>$1</h2>");
+            formatted = formatted.replace(/^# (.*$)/gim, "<h1>$1</h1>");
+
+            // Bullet points: * item
+            formatted = formatted.replace(/^\* (.*$)/gim, "<li>$1</li>");
+
+            // Wrap list items in <ul> (if any exist)
+            if (formatted.includes("<li>")) {
+                formatted = "<ul>" + formatted + "</ul>";
+            }
+
+            // Replace line breaks with <br>
+            formatted = formatted.replace(/\n/g, "<br>");
+
+            setResultData(formatted.trim());
+        } catch (error) {
+            console.error("Error generating response:", error);
+            setResultData("An error occurred while fetching the response.");
+        } finally {
+            setLoading(false);
+            setInput("");
+        }
     };
 
     const contextValue = {
